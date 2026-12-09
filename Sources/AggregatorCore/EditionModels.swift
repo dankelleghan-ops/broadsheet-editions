@@ -18,6 +18,10 @@ struct Edition: Codable, Equatable {
     /// a ranking signal. Omitted when no outside feed could be fetched, so a bundle without it is byte-for-byte the old shape;
     /// builds that predate the field never see it. Contract v1 is otherwise unchanged.
     var outsideFrontPages: OutsideFrontPages? = nil
+    /// ADDITIVE optional field (editors' picks, 2026-12-09): guids of the articles their own outlet lists in its top-stories feed
+    /// (bbc, npr, abcnews, cnbc). Omitted when there are none, so a bundle without it is byte-for-byte the old shape; builds that
+    /// predate the field never see it. Contract v1 is otherwise unchanged.
+    var editorsPickGUIDs: [String]? = nil
 }
 
 struct EditionArticle: Codable, Equatable {

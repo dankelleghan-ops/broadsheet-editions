@@ -201,6 +201,10 @@ final class EditionCompiler {
         let outside = await OutsideFeeds.fetch(client: client, now: now, windowSeconds: config.windowSeconds)
         var edition = buildEdition(from: merged, generatedAt: now)
         edition.outsideFrontPages = outside
+        // Editors' picks: articles their own outlet lists in its top-stories feed; a failed feed is logged and skipped.
+        let pickKeys = await EditorsPickFeeds.fetch(client: client)
+        let picks = EditorsPickFeeds.pickGUIDs(articles: edition.articles, keysBySource: pickKeys)
+        edition.editorsPickGUIDs = picks.isEmpty ? nil : picks
         let editionData = try edition.encodedJSON()
         let editionURL = config.outDirectory.appendingPathComponent("edition.json.gz")
         try GzipWriter.writeGzipped(editionData, to: editionURL)

@@ -269,6 +269,7 @@ final class EditionCompilerTests: XCTestCase {
         let edition = try decodeEdition()
         XCTAssertEqual(edition.schemaVersion, 1)
         XCTAssertEqual(edition.windowHours, 48)
+        XCTAssertNil(edition.editorsPickGUIDs, "no top-stories feed answered and no article matches: the field is omitted")
         XCTAssertEqual(edition.generatedAt, EditionDates.string(from: now))
         XCTAssertEqual(edition.articles.count, 2)
         // Sorted newest first: paper (-2h) is older than wire (-1h).
