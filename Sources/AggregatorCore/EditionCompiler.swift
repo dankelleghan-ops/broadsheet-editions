@@ -197,7 +197,10 @@ final class EditionCompiler {
         let merged = retained + newArticles
         state.articles = merged
 
-        let edition = buildEdition(from: merged, generatedAt: now)
+        // Outside front pages (NYT order, WSJ coverage): a failure of any feed is logged and omitted, never fatal.
+        let outside = await OutsideFeeds.fetch(client: client, now: now, windowSeconds: config.windowSeconds)
+        var edition = buildEdition(from: merged, generatedAt: now)
+        edition.outsideFrontPages = outside
         let editionData = try edition.encodedJSON()
         let editionURL = config.outDirectory.appendingPathComponent("edition.json.gz")
         try GzipWriter.writeGzipped(editionData, to: editionURL)

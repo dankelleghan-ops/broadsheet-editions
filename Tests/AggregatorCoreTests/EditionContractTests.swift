@@ -139,6 +139,42 @@ final class EditionContractTests: XCTestCase {
         )
         XCTAssertNil(AttributionText.creditLine(author: nil, institution: nil))
     }
+
+    // MARK: outside front pages (additive field)
+
+    private func outsideSample() -> OutsideFrontPages {
+        OutsideFrontPages(fetchedAt: "2026-12-09T00:06:00Z", items: [
+            OutsideFrontPageItem(outlet: "nyt", rank: 1, title: "A lead", description: "d", link: "https://example.com/a"),
+            OutsideFrontPageItem(outlet: "wsj", rank: nil, title: "Another", description: nil, link: "https://example.com/b")
+        ])
+    }
+
+    func testEditionWithoutOutsideOmitsKey() throws {
+        let edition = Edition(schemaVersion: 1, generatedAt: "2026-08-05T13:30:00Z", windowHours: 48, articles: [])
+        let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: edition.encodedJSON()) as? [String: Any])
+        XCTAssertNil(object["outsideFrontPages"])
+        XCTAssertEqual(Set(object.keys), ["schemaVersion", "generatedAt", "windowHours", "articles"])
+    }
+
+    func testEditionRoundTripsOutside() throws {
+        let edition = Edition(schemaVersion: 1, generatedAt: "2026-08-05T13:30:00Z", windowHours: 48, articles: [],
+                              outsideFrontPages: outsideSample())
+        let data = try edition.encodedJSON()
+        XCTAssertEqual(try JSONDecoder().decode(Edition.self, from: data), edition)
+        let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let outside = try XCTUnwrap(object["outsideFrontPages"] as? [String: Any])
+        XCTAssertEqual(outside["fetchedAt"] as? String, "2026-12-09T00:06:00Z")
+        let items = try XCTUnwrap(outside["items"] as? [[String: Any]])
+        XCTAssertEqual(items[0]["rank"] as? Int, 1)
+        XCTAssertNil(items[1]["rank"])
+    }
+
+    func testSchemaVersionStaysOne() throws {
+        let edition = Edition(schemaVersion: 1, generatedAt: "2026-08-05T13:30:00Z", windowHours: 48, articles: [],
+                              outsideFrontPages: outsideSample())
+        let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: edition.encodedJSON()) as? [String: Any])
+        XCTAssertEqual(object["schemaVersion"] as? Int, 1)
+    }
 }
 
 /// Re-serializes a JSON string with its keys sorted and slashes unescaped, so it can be compared with a hand-written

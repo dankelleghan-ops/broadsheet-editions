@@ -14,6 +14,10 @@ struct Edition: Codable, Equatable {
     /// Always 48 for this contract version.
     let windowHours: Int
     let articles: [EditionArticle]
+    /// ADDITIVE optional field (outside front pages, 2026-12-09): NYT homepage order and WSJ coverage, used by the app only as
+    /// a ranking signal. Omitted when no outside feed could be fetched, so a bundle without it is byte-for-byte the old shape;
+    /// builds that predate the field never see it. Contract v1 is otherwise unchanged.
+    var outsideFrontPages: OutsideFrontPages? = nil
 }
 
 struct EditionArticle: Codable, Equatable {

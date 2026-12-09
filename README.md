@@ -22,7 +22,13 @@ may change it unilaterally.
 - Published at `<base>/edition.json.gz` (gzip JSON) and `<base>/images/<sha256-16>.jpg`.
   `<base>` is configurable (`--base-url`); production will be a GitHub Pages URL.
 - `edition.json`:
-  `{ "schemaVersion": 1, "generatedAt": ISO8601-UTC, "windowHours": 48, "articles": [ ... ] }`
+  `{ "schemaVersion": 1, "generatedAt": ISO8601-UTC, "windowHours": 48, "articles": [ ... ], "outsideFrontPages": {...}? }`
+  `outsideFrontPages` is ADDITIVE and optional (2026-12-09), omitted when no outside feed could be fetched:
+  `{ "fetchedAt": ISO8601, "items": [ { "outlet": "nyt"|"wsj", "rank": Int? (NYT homepage position, 1-based), "title",
+  "description"?, "link" } ] }`. NYT items come from the official Home Page RSS feed in homepage order; WSJ items from
+  six Dow Jones RSS feeds (newest first, no rank, de-duplicated by link, 48 h window). The app uses them only as a
+  ranking signal; the articles are never shown or downloaded, and nytimes.com / wsj.com pages are never fetched. A failed
+  feed is logged and skipped. schemaVersion stays 1; old builds ignore the key.
 - article:
   ```
   {
